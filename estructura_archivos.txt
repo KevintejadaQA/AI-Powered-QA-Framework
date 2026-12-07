@@ -1,0 +1,24 @@
+AI-Powered-QA-Framework/
+  .gitignore
+  README.md
+  estructura_proyecto.txt
+  pyproject.toml
+  requirements.txt
+  .github/
+    workflows/
+  ai/
+    __init__.py
+    providers/
+      __init__.py
+  api/
+    __init__.py
+  core/
+    __init__.py
+  reports/
+  test_data/
+    requirements/
+    schemas/
+  tests/
+    __init__.py
+    test_browser.py
+    test_framework.py

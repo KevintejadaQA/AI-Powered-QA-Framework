@@ -1,0 +1,5 @@
+pytest>=9.0
+requests>=2.32
+jsonschema>=4.23
+playwright>=1.55
+pytest-playwright>=0.7
