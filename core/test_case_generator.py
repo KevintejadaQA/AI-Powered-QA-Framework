@@ -11,7 +11,7 @@ class TestCaseGenerator:
 
     def generate(self, requirement: str) -> dict:
         """
-        Generate structured test cases from a functional requirement.
+        Generate and validate structured test cases.
         """
 
         if not requirement or not requirement.strip():
@@ -33,20 +33,28 @@ Return ONLY a valid JSON object using this structure:
         {{
             "id": "TC001",
             "title": "Test case title",
-            "steps": [
-                "Step 1",
-                "Step 2"
-            ],
-            "expected_result": "Expected result"
+            "steps": ["Step 1", "Step 2"],
+            "expected_result": "Expected result",
+            "classification": "requirement_based",
+            "requirement_reference": "Exact requirement supporting this case",
+            "review_status": "pending"
         }}
     ]
 }}
 
-Requirements:
+Classification rules:
+- requirement_based: Use only when the scenario is directly supported
+  by the functional requirement.
+- ai_suggestion: Use when the scenario is not explicitly described
+  or requires an assumption.
+- Never present assumptions as confirmed requirements.
+- For ai_suggestion, set requirement_reference to null.
+- For requirement_based, provide the specific supporting requirement.
+- Set review_status to "pending" for every case.
+- Do not invent application features or business rules.
 - Generate positive and negative scenarios when applicable.
 - Use clear and executable steps.
 - Include expected results.
-- Do not invent application features that are not described.
 - Answer in Spanish.
 """
 
@@ -66,7 +74,17 @@ Requirements:
             raise ValueError("test_cases must be a list.")
 
         if not test_cases:
-             raise ValueError("test_cases cannot be empty.")
+            raise ValueError("test_cases cannot be empty.")
+
+        required_fields = [
+            "id",
+            "title",
+            "steps",
+            "expected_result",
+            "classification",
+            "requirement_reference",
+            "review_status",
+        ]
 
         for index, test_case in enumerate(test_cases):
 
@@ -74,13 +92,6 @@ Requirements:
                 raise ValueError(
                     f"Test case at index {index} must be a dictionary."
                 )
-
-            required_fields = [
-                "id",
-                "title",
-                "steps",
-                "expected_result"
-            ]
 
             for field in required_fields:
                 if field not in test_case:
@@ -109,6 +120,34 @@ Requirements:
             ):
                 raise ValueError(
                     f"Test case at index {index} contains invalid steps."
+                )
+
+            classification = test_case["classification"]
+
+            if classification not in [
+                "requirement_based",
+                "ai_suggestion",
+            ]:
+                raise ValueError(
+                    f"Test case at index {index} has invalid classification."
+                )
+
+            reference = test_case["requirement_reference"]
+
+            if classification == "requirement_based":
+                if not isinstance(reference, str) or not reference.strip():
+                    raise ValueError(
+                        f"Test case at index {index} requires a requirement reference."
+                    )
+
+            elif reference is not None:
+                raise ValueError(
+                    f"AI suggestion at index {index} must have a null requirement reference."
+                )
+
+            if test_case["review_status"] != "pending":
+                raise ValueError(
+                    f"Test case at index {index} must have pending review status."
                 )
 
         return result
